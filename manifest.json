@@ -1,0 +1,64 @@
+{
+  "manifest_version": 3,
+  "name": "HTML5 Chicken",
+  "version": "12.0",
+  "description": "HTML5 game clock and freeze controls, adapted from BigRay1337 Chicken sources.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "HTML5 Chicken",
+    "default_icon": {
+      "16": "static/icons/icon-16.png",
+      "32": "static/icons/icon-32.png"
+    }
+  },
+  "icons": {
+    "16": "static/icons/icon-16.png",
+    "32": "static/icons/icon-32.png",
+    "48": "static/icons/icon-48.png",
+    "128": "static/icons/icon-128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "pageScript.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "contentScript.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "ISOLATED"
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "hudReveal.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true,
+      "world": "ISOLATED"
+    }
+  ]
+}
