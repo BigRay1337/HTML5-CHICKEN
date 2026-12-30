@@ -47,7 +47,7 @@
         canvasSeenAt = originalDateNow();
         return;
       }
-      if (originalDateNow() - canvasSeenAt >= 500) {
+      if (originalDateNow() - canvasSeenAt >= 350) {
         originalClearInterval(pollId);
         armFreezeAfterGameLoad();
       }
