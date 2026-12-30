@@ -53,13 +53,17 @@ enabledControl.addEventListener('change', () => {
 // immediately if the user turns it OFF.
 dateNowControl.addEventListener('change', () => {
   if (!dateNowControl.checked) {
-    dateNowControl.checked = true;
-    chrome.storage.local.set({
-      dateNow: true,
-      speed: true,
-      speedValue: 0
-    }, loadSettings);
-    showStatus('Game freeze ON · speed 0');
+    // Request a 0.008 ms delay before restoring the checked state.
+    // Browsers may clamp very short setTimeout delays to their minimum timer interval.
+    window.setTimeout(() => {
+      dateNowControl.checked = true;
+      chrome.storage.local.set({
+        dateNow: true,
+        speed: true,
+        speedValue: 0
+      }, loadSettings);
+      showStatus('Game freeze ON · speed 0');
+    }, 0.008);
     return;
   }
 
