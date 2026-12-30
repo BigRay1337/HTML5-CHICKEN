@@ -23,9 +23,37 @@
   const originalRequestAnimationFrame = window.requestAnimationFrame.bind(window);
   const originalCancelAnimationFrame = window.cancelAnimationFrame.bind(window);
 
-  // dateNow starts frozen and changes immediately when the popup config arrives.
-  // There is no canvas-detection poll or startup wait before applying zero speed.
-  let freezeArmed = true;
+  // Do not freeze at document_start: the game needs its normal clocks and
+  // animation callbacks to finish booting before the freeze can be applied.
+  let freezeArmed = false;
+  const isFrozen = () => freezeArmed && speedConfig.cbDateNowChecked === true && Number(speedConfig.speed) === 0;
+
+  function armFreezeAfterGameLoad() {
+    if (freezeArmed) return;
+    freezeArmed = true;
+  }
+
+  function scheduleFreezeAfterLoad() {
+    // Wait for the actual game canvas, not an arbitrary page-load delay.
+    // This lets document/scripts/assets initialize while freezing the game
+    // as soon as its playable surface is created.
+    let canvasSeenAt = 0;
+    const pollId = originalSetInterval(() => {
+      if (!document.querySelector('canvas')) {
+        canvasSeenAt = 0;
+        return;
+      }
+      if (!canvasSeenAt) {
+        canvasSeenAt = originalDateNow();
+        return;
+      }
+      if (originalDateNow() - canvasSeenAt >= 1) {
+        originalClearInterval(pollId);
+        armFreezeAfterGameLoad();
+      }
+    }, 50);
+  }
+  scheduleFreezeAfterLoad();
 
   // Date.now: ON uses speed 0; OFF uses the dateNowValue variable supplied by the popup.
   let virtualDateNowValue = null;
@@ -142,8 +170,6 @@
       cbDateNowChecked: next.cbDateNowChecked === true,
       cbPerformanceNowChecked: next.cbPerformanceNowChecked !== false
     };
-    // Apply ON/OFF in this same message handler: zero wait after activation.
-    freezeArmed = speedConfig.cbDateNowChecked && Number(speedConfig.speed) === 0;
   });
 
   window.postMessage({ command: 'getSpeedConfig' }, '*');
