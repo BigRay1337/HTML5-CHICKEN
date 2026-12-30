@@ -34,24 +34,31 @@
   }
 
   function scheduleFreezeAfterLoad() {
-    // Wait for the actual game canvas, not an arbitrary page-load delay.
-    // This lets document/scripts/assets initialize while freezing the game
-    // as soon as its playable surface is created.
-    let canvasSeenAt = 0;
-    const pollId = originalSetInterval(() => {
-      if (!document.querySelector('canvas')) {
-        canvasSeenAt = 0;
-        return;
-      }
-      if (!canvasSeenAt) {
-        canvasSeenAt = originalDateNow();
-        return;
-      }
-      if (originalDateNow() - canvasSeenAt >= 1) {
-        originalClearInterval(pollId);
+    // Arm immediately when the game canvas already exists. Otherwise observe
+    // DOM creation and arm on the first canvas insertion (no polling delay).
+    if (document.querySelector('canvas')) {
+      armFreezeAfterGameLoad();
+      return;
+    }
+
+    const observer = new MutationObserver(() => {
+      if (document.querySelector('canvas')) {
+        observer.disconnect();
         armFreezeAfterGameLoad();
       }
-    }, 50);
+    });
+    const root = document.documentElement;
+    if (root) {
+      observer.observe(root, { childList: true, subtree: true });
+    } else {
+      document.addEventListener('DOMContentLoaded', () => {
+        if (document.querySelector('canvas')) {
+          armFreezeAfterGameLoad();
+          return;
+        }
+        observer.observe(document.documentElement, { childList: true, subtree: true });
+      }, { once: true });
+    }
   }
   scheduleFreezeAfterLoad();
 
