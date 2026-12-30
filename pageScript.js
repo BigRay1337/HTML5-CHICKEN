@@ -103,7 +103,7 @@
     const id = nextIntervalId++;
     const record = { nativeId: null, cancelled: false };
     const callback = () => {
-      if (!record.cancelled && !isFrozen()) {
+      if (!record.cancelled) {
         if (typeof handler === 'function') handler(...args);
         else (0, eval)(handler);
       }
