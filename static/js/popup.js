@@ -3,6 +3,7 @@
 const enabledControl = document.getElementById('enabled');
 const dateNowControl = document.getElementById('dateNow');
 const status = document.getElementById('status');
+let dateNowReenableTimer = null;
 
 function showStatus(message) {
   status.textContent = message;
@@ -49,10 +50,23 @@ enabledControl.addEventListener('change', () => {
   });
 });
 
-// dateNow automatically returns to ON 2.5 seconds after being switched OFF.
+// OFF takes effect immediately and remains active for 1.56 seconds.
+// Turning DateNow back ON manually cancels the pending automatic re-enable.
 dateNowControl.addEventListener('change', () => {
   if (!dateNowControl.checked) {
-    window.setTimeout(() => {
+    chrome.storage.local.set({
+      dateNow: false,
+      speed: false
+    }, () => {
+      showStatus('Game freeze OFF · temporary 1.56-second interval');
+    });
+
+    if (dateNowReenableTimer !== null) {
+      window.clearTimeout(dateNowReenableTimer);
+    }
+
+    dateNowReenableTimer = window.setTimeout(() => {
+      dateNowReenableTimer = null;
       dateNowControl.checked = true;
       chrome.storage.local.set({
         dateNow: true,
@@ -60,8 +74,13 @@ dateNowControl.addEventListener('change', () => {
         speedValue: 0
       }, loadSettings);
       showStatus('Game freeze ON · speed 0');
-    }, 2500);
+    }, 1560);
     return;
+  }
+
+  if (dateNowReenableTimer !== null) {
+    window.clearTimeout(dateNowReenableTimer);
+    dateNowReenableTimer = null;
   }
 
   chrome.storage.local.set({
