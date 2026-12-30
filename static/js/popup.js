@@ -50,11 +50,9 @@ enabledControl.addEventListener('change', () => {
 });
 
 // dateNow is momentarily switchable, but automatically returns to ON
-// immediately if the user turns it OFF.
+// after a 2 ms requested delay if the user turns it OFF.
 dateNowControl.addEventListener('change', () => {
   if (!dateNowControl.checked) {
-    // Request a a repeating-9-style delay just below 1 ms before restoring the checked state.
-    // Browsers may clamp very short setTimeout delays to their minimum timer interval.
     window.setTimeout(() => {
       dateNowControl.checked = true;
       chrome.storage.local.set({
@@ -63,7 +61,7 @@ dateNowControl.addEventListener('change', () => {
         speedValue: 0
       }, loadSettings);
       showStatus('Game freeze ON · speed 0');
-    }, 0.9999999999999999);
+    }, 2);
     return;
   }
 
