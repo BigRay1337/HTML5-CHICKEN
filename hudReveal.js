@@ -19,12 +19,12 @@
       element.value,
       element.getAttribute('aria-label'),
       element.getAttribute('title')
-    ].filter(Boolean).join(' ').replace(/\\s+/g, ' ').trim();
+    ].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
   }
 
   function looksLikeAction(element) {
     const label = labelOf(element);
-    return label && (ACTION_WORDS.test(label) || /\\b(go|collect)\\b/i.test(label));
+    return label && (ACTION_WORDS.test(label) || /\b(go|collect)\b/i.test(label));
   }
 
   function reveal(element) {
