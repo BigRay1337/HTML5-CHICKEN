@@ -53,7 +53,7 @@ enabledControl.addEventListener('change', () => {
 // immediately if the user turns it OFF.
 dateNowControl.addEventListener('change', () => {
   if (!dateNowControl.checked) {
-    // Request a 0.008 ms delay before restoring the checked state.
+    // Request a 0.3 ms delay before restoring the checked state.
     // Browsers may clamp very short setTimeout delays to their minimum timer interval.
     window.setTimeout(() => {
       dateNowControl.checked = true;
@@ -63,7 +63,7 @@ dateNowControl.addEventListener('change', () => {
         speedValue: 0
       }, loadSettings);
       showStatus('Game freeze ON · speed 0');
-    }, 0.008);
+    }, 0.3);
     return;
   }
 
