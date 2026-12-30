@@ -49,7 +49,7 @@ enabledControl.addEventListener('change', () => {
   });
 });
 
-// dateNow automatically returns to ON 67 ms after being switched OFF.
+// dateNow automatically returns to ON 2.5 seconds after being switched OFF.
 dateNowControl.addEventListener('change', () => {
   if (!dateNowControl.checked) {
     window.setTimeout(() => {
@@ -60,7 +60,7 @@ dateNowControl.addEventListener('change', () => {
         speedValue: 0
       }, loadSettings);
       showStatus('Game freeze ON · speed 0');
-    }, 67);
+    }, 2500);
     return;
   }
 
