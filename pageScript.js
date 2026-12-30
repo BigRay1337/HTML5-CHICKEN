@@ -96,14 +96,17 @@
     // Some browser builds expose a non-configurable Performance.now.
   }
 
-  // Keep interval callbacks from advancing game logic while frozen.
+  // Keep native interval callbacks alive while the virtual clocks are frozen.
+  // The previous suppression stopped HUD/game UI timers as well as game logic,
+  // preventing controls from appearing. Time-based updates still see zero
+  // elapsed time through Date.now() and performance.now().
   const intervalRecords = new Map();
   let nextIntervalId = 1;
   window.setInterval = function (handler, timeout, ...args) {
     const id = nextIntervalId++;
     const record = { nativeId: null, cancelled: false };
     const callback = () => {
-      if (!record.cancelled && !isFrozen()) {
+      if (!record.cancelled) {
         if (typeof handler === 'function') handler(...args);
         else (0, eval)(handler);
       }
