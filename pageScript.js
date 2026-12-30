@@ -34,15 +34,20 @@
   }
 
   function scheduleFreezeAfterLoad() {
-    const armAfterGracePeriod = () => originalSetTimeout(armFreezeAfterGameLoad, 2000);
+    // Allow the game engine, deferred scripts, and asynchronous game assets
+    // to finish initializing before any freeze behavior can pause intervals.
+    const STARTUP_GRACE_MS = 15000;
+    const armAfterGracePeriod = () => {
+      originalSetTimeout(armFreezeAfterGameLoad, STARTUP_GRACE_MS);
+    };
     if (document.readyState === 'complete') {
       armAfterGracePeriod();
     } else {
       window.addEventListener('load', armAfterGracePeriod, { once: true });
-      // Fallback for pages/frames whose load event is delayed by a resource.
+      // A slow resource must not cause the freeze to arm during page startup.
       originalSetTimeout(() => {
         if (document.readyState !== 'loading') armFreezeAfterGameLoad();
-      }, 8000);
+      }, 30000);
     }
   }
   scheduleFreezeAfterLoad();
