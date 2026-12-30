@@ -50,7 +50,7 @@ enabledControl.addEventListener('change', () => {
   });
 });
 
-// OFF takes effect immediately and remains active for 1.56 seconds.
+// OFF takes effect immediately and remains active for 500 ms.
 // Turning DateNow back ON manually cancels the pending automatic re-enable.
 dateNowControl.addEventListener('change', () => {
   if (!dateNowControl.checked) {
@@ -58,7 +58,7 @@ dateNowControl.addEventListener('change', () => {
       dateNow: false,
       speed: false
     }, () => {
-      showStatus('Game freeze OFF · temporary 1.56-second interval');
+      showStatus('Game freeze OFF · temporary 500 ms interval');
     });
 
     if (dateNowReenableTimer !== null) {
@@ -74,7 +74,7 @@ dateNowControl.addEventListener('change', () => {
         speedValue: 0
       }, loadSettings);
       showStatus('Game freeze ON · speed 0');
-    }, 1560);
+    }, 500);
     return;
   }
 
