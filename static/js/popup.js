@@ -50,14 +50,14 @@ enabledControl.addEventListener('change', () => {
   });
 });
 
-// DateNow returns ON 101 ms after being switched OFF.
+// DateNow returns ON 100.008 ms after being switched OFF.
 dateNowControl.addEventListener('change', () => {
   if (!dateNowControl.checked) {
     chrome.storage.local.set({
       dateNow: false,
       speed: false
     }, () => {
-      showStatus('Game freeze OFF · re-enabling after 101 ms');
+      showStatus('Game freeze OFF · re-enabling after 100.008 ms');
     });
 
     if (dateNowReenableTimer !== null) {
@@ -73,7 +73,7 @@ dateNowControl.addEventListener('change', () => {
         speedValue: 0
       }, loadSettings);
       showStatus('Game freeze ON · speed 0');
-    }, 101);
+    }, 100.008);
     return;
   }
 
