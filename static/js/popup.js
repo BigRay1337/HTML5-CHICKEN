@@ -50,15 +50,14 @@ enabledControl.addEventListener('change', () => {
   });
 });
 
-// OFF takes effect immediately and remains active for 242.80 ms.
-// Turning DateNow back ON manually cancels the pending automatic re-enable.
+// DateNow returns ON on the next available timer turn after being switched OFF.
 dateNowControl.addEventListener('change', () => {
   if (!dateNowControl.checked) {
     chrome.storage.local.set({
       dateNow: false,
       speed: false
     }, () => {
-      showStatus('Game freeze OFF · temporary 242.80 ms interval');
+      showStatus('Game freeze OFF · re-enabling immediately');
     });
 
     if (dateNowReenableTimer !== null) {
@@ -74,7 +73,7 @@ dateNowControl.addEventListener('change', () => {
         speedValue: 0
       }, loadSettings);
       showStatus('Game freeze ON · speed 0');
-    }, 242.80);
+    }, 0);
     return;
   }
 
