@@ -8,12 +8,14 @@ const DEFAULT_SETTINGS = {
   dateNowValue: 1
 };
 
-const DATENOW_TOGGLE_ON_WAIT_MS = 100.20210;
-let dateNowEnableTimer = null;
-let lastDateNowRequest = null;
-
-function publishDateNowState(dateNow, dateNowValue) {
+function publishSpeedConfig(settings) {
+  const enabled = settings.enabled !== false;
+  const dateNow = enabled && settings.dateNow !== false;
+  const dateNowValue = Number.isFinite(Number(settings.dateNowValue))
+    ? Number(settings.dateNowValue)
+    : 1;
   const speed = dateNow ? 0 : dateNowValue;
+
   window.postMessage({
     command: 'setSpeedConfig',
     config: {
@@ -26,34 +28,6 @@ function publishDateNowState(dateNow, dateNowValue) {
       cbRequestAnimationFrameChecked: true
     }
   }, '*');
-}
-
-function publishSpeedConfig(settings) {
-  const enabled = settings.enabled !== false;
-  const requestedDateNow = enabled && settings.dateNow !== false;
-  const dateNowValue = Number.isFinite(Number(settings.dateNowValue))
-    ? Number(settings.dateNowValue)
-    : 1;
-
-  if (dateNowEnableTimer !== null) {
-    clearTimeout(dateNowEnableTimer);
-    dateNowEnableTimer = null;
-  }
-
-  if (!requestedDateNow) {
-    lastDateNowRequest = false;
-    publishDateNowState(false, dateNowValue);
-    return;
-  }
-
-  if (lastDateNowRequest === true) return;
-  lastDateNowRequest = true;
-  // Keep DateNow OFF during the requested delay, then switch it ON.
-  publishDateNowState(false, dateNowValue);
-  dateNowEnableTimer = setTimeout(() => {
-    dateNowEnableTimer = null;
-    publishDateNowState(true, dateNowValue);
-  }, DATENOW_TOGGLE_ON_WAIT_MS);
 }
 
 function syncSettings() {
