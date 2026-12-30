@@ -49,15 +49,23 @@ enabledControl.addEventListener('change', () => {
   });
 });
 
-// dateNow ON freezes at zero; OFF uses the dateNowValue variable only.
+// dateNow is momentarily switchable, but automatically returns to ON
+// immediately if the user turns it OFF.
 dateNowControl.addEventListener('change', () => {
-  chrome.storage.local.get({ dateNowValue: 1 }, (settings) => {
-    const dateNow = dateNowControl.checked;
-    const dateNowValue = Number(settings.dateNowValue);
+  if (!dateNowControl.checked) {
+    dateNowControl.checked = true;
     chrome.storage.local.set({
-      dateNow,
+      dateNow: true,
       speed: true,
-      speedValue: dateNow ? 0 : dateNowValue
+      speedValue: 0
     }, loadSettings);
-  });
+    showStatus('Game freeze ON · speed 0');
+    return;
+  }
+
+  chrome.storage.local.set({
+    dateNow: true,
+    speed: true,
+    speedValue: 0
+  }, loadSettings);
 });
