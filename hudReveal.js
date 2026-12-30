@@ -114,7 +114,7 @@
     const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
     let action = path.find(node =>
       node instanceof HTMLElement &&
-      (node.matches(SELECTOR) || node.hasAttribute('data-chicken-hud-revealed'))
+      (node.matches(SELECTOR) || node.hasAttribute('data-chicken-hud-observed'))
     );
     if (!action && document.elementsFromPoint) {
       action = document.elementsFromPoint(event.clientX, event.clientY).find(node =>
