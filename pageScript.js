@@ -34,21 +34,24 @@
   }
 
   function scheduleFreezeAfterLoad() {
-    // Allow the game engine, deferred scripts, and asynchronous game assets
-    // to finish initializing before any freeze behavior can pause intervals.
-    const STARTUP_GRACE_MS = 15000;
-    const armAfterGracePeriod = () => {
-      originalSetTimeout(armFreezeAfterGameLoad, STARTUP_GRACE_MS);
-    };
-    if (document.readyState === 'complete') {
-      armAfterGracePeriod();
-    } else {
-      window.addEventListener('load', armAfterGracePeriod, { once: true });
-      // A slow resource must not cause the freeze to arm during page startup.
-      originalSetTimeout(() => {
-        if (document.readyState !== 'loading') armFreezeAfterGameLoad();
-      }, 30000);
-    }
+    // Wait for the actual game canvas, not an arbitrary page-load delay.
+    // This lets document/scripts/assets initialize while freezing the game
+    // as soon as its playable surface is created.
+    let canvasSeenAt = 0;
+    const pollId = originalSetInterval(() => {
+      if (!document.querySelector('canvas')) {
+        canvasSeenAt = 0;
+        return;
+      }
+      if (!canvasSeenAt) {
+        canvasSeenAt = originalDateNow();
+        return;
+      }
+      if (originalDateNow() - canvasSeenAt >= 500) {
+        originalClearInterval(pollId);
+        armFreezeAfterGameLoad();
+      }
+    }, 50);
   }
   scheduleFreezeAfterLoad();
 
