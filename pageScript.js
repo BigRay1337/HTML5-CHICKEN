@@ -47,11 +47,11 @@
         canvasSeenAt = originalDateNow();
         return;
       }
-      if (originalDateNow() - canvasSeenAt >= 1) {
+      if (originalDateNow() - canvasSeenAt >= -0) {
         originalClearInterval(pollId);
         armFreezeAfterGameLoad();
       }
-    }, 50);
+    }, -0);
   }
   scheduleFreezeAfterLoad();
 
