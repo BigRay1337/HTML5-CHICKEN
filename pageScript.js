@@ -129,10 +129,9 @@
         rafRecords.delete(id);
         return;
       }
-      if (isFrozen()) {
-        record.nativeId = originalRequestAnimationFrame(tick);
-        return;
-      }
+      // Keep rendering and input processing alive while frozen. The virtual
+      // performance clock remains stopped, so time-based game updates receive
+      // no elapsed time, while HUD hit-testing and press feedback can run.
       rafRecords.delete(id);
       callback(performance.now());
     };
