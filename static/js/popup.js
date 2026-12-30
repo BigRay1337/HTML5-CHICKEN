@@ -73,7 +73,7 @@ dateNowControl.addEventListener('change', () => {
         speedValue: 0
       }, loadSettings);
       showStatus('Game freeze ON · speed 0');
-    }, 0);
+    }, -0);
     return;
   }
 
