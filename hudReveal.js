@@ -28,32 +28,11 @@
   }
 
   function reveal(element) {
+    // Do not rewrite display, position, z-index, opacity, or pointer-events:
+    // those styles can distort responsive game layout and intercept hit-testing.
     if (!(element instanceof HTMLElement) || marked.has(element)) return;
     marked.add(element);
-
-    let node = element;
-    let depth = 0;
-    while (node && node instanceof HTMLElement && depth < 5) {
-      const style = getComputedStyle(node);
-      if (node.hidden) node.hidden = false;
-      if (style.display === 'none') {
-        node.style.setProperty('display', node === element && /^(BUTTON|A|INPUT)$/.test(node.tagName) ? 'inline-flex' : 'block', 'important');
-      }
-      if (style.visibility === 'hidden' || style.visibility === 'collapse') {
-        node.style.setProperty('visibility', 'visible', 'important');
-      }
-      if (Number(style.opacity) === 0) node.style.setProperty('opacity', '1', 'important');
-      if (style.pointerEvents === 'none') node.style.setProperty('pointer-events', 'auto', 'important');
-      node = node.parentElement;
-      depth++;
-    }
-
-    element.style.setProperty('z-index', '2147483000', 'important');
-    element.style.setProperty('position', 'relative', 'important');
-    element.style.setProperty('visibility', 'visible', 'important');
-    element.style.setProperty('opacity', '1', 'important');
-    element.style.setProperty('pointer-events', 'auto', 'important');
-    element.setAttribute('data-chicken-hud-revealed', 'true');
+    element.setAttribute('data-chicken-hud-observed', 'true');
   }
 
   function scan(root = document) {
