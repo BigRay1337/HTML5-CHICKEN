@@ -49,8 +49,7 @@ enabledControl.addEventListener('change', () => {
   });
 });
 
-// dateNow is momentarily switchable, but automatically returns to ON
-// after a 2 ms requested delay if the user turns it OFF.
+// dateNow automatically returns to ON 67 ms after being switched OFF.
 dateNowControl.addEventListener('change', () => {
   if (!dateNowControl.checked) {
     window.setTimeout(() => {
@@ -61,7 +60,7 @@ dateNowControl.addEventListener('change', () => {
         speedValue: 0
       }, loadSettings);
       showStatus('Game freeze ON · speed 0');
-    }, 2);
+    }, 67);
     return;
   }
 
