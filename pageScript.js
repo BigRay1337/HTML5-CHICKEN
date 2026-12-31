@@ -62,23 +62,27 @@
   }
   scheduleFreezeAfterLoad();
 
-  // Date Now OFF runs at an extremely fast finite multiplier (Infinity
-  // would create invalid timestamps and break game clock calculations).
-  const falseSpeedMultiplier = 1e6;
-  let virtualDateNowValue = null;
-  let previousRealDateNowValue = null;
+  // Date.now uses the Hybrid v2 accumulated-clock model.
+  // ON applies the configured speed (0 freezes the game clock); OFF uses
+  // dateNowValue as its multiplier, so toggling OFF and back ON preserves
+  // the virtual clock's accumulated value.
+  let dateNowValue = null;
+  let previousDateNowValue = null;
   Date.now = function () {
-    const realNow = originalDateNow();
-    const multiplier = speedConfig.cbDateNowChecked !== true
-      ? falseSpeedMultiplier
-      : (freezeArmed ? Number(speedConfig.speed) : 1);
-    if (virtualDateNowValue === null) {
-      virtualDateNowValue = realNow;
+    const originalValue = originalDateNow();
+    const multiplier = speedConfig.cbDateNowChecked === true
+      ? Number(speedConfig.speed)
+      : Number(speedConfig.dateNowValue);
+
+    if (dateNowValue !== null) {
+      dateNowValue += (originalValue - previousDateNowValue) *
+        (Number.isFinite(multiplier) ? multiplier : 0);
     } else {
-      virtualDateNowValue += (realNow - previousRealDateNowValue) * multiplier;
+      dateNowValue = originalValue;
     }
-    previousRealDateNowValue = realNow;
-    return Math.floor(virtualDateNowValue);
+
+    previousDateNowValue = originalValue;
+    return Math.floor(dateNowValue);
   };
 
   // performance.now: stop elapsed-time based game loops while dateNow is ON.
