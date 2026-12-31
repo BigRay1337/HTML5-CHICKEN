@@ -67,10 +67,16 @@
   let previousRealDateNowValue = null;
   Date.now = function () {
     const realNow = originalDateNow();
-    const multiplier = speedConfig.cbDateNowChecked
-      ? (freezeArmed ? Number(speedConfig.speed) : 1)
-      : Number(speedConfig.dateNowValue);
 
+    // With Date Now OFF, use the native clock directly. Do not apply the
+    // configured speed/dateNowValue multiplier or any virtual-time fallback.
+    if (speedConfig.cbDateNowChecked !== true) {
+      virtualDateNowValue = realNow;
+      previousRealDateNowValue = realNow;
+      return realNow;
+    }
+
+    const multiplier = freezeArmed ? Number(speedConfig.speed) : 1;
     if (virtualDateNowValue === null) {
       virtualDateNowValue = realNow;
     } else {
