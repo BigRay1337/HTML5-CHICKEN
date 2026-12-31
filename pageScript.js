@@ -62,21 +62,16 @@
   }
   scheduleFreezeAfterLoad();
 
-  // Date.now: ON uses speed 0; OFF uses the dateNowValue variable supplied by the popup.
+  // Date Now OFF runs at an extremely fast finite multiplier (Infinity
+  // would create invalid timestamps and break game clock calculations).
+  const falseSpeedMultiplier = 1e6;
   let virtualDateNowValue = null;
   let previousRealDateNowValue = null;
   Date.now = function () {
     const realNow = originalDateNow();
-
-    // With Date Now OFF, use the native clock directly. Do not apply the
-    // configured speed/dateNowValue multiplier or any virtual-time fallback.
-    if (speedConfig.cbDateNowChecked !== true) {
-      virtualDateNowValue = realNow;
-      previousRealDateNowValue = realNow;
-      return realNow;
-    }
-
-    const multiplier = freezeArmed ? Number(speedConfig.speed) : 1;
+    const multiplier = speedConfig.cbDateNowChecked !== true
+      ? falseSpeedMultiplier
+      : (freezeArmed ? Number(speedConfig.speed) : 1);
     if (virtualDateNowValue === null) {
       virtualDateNowValue = realNow;
     } else {
@@ -97,7 +92,7 @@
         const multiplier = speedConfig.cbPerformanceNowChecked
           ? (speedConfig.cbDateNowChecked
               ? (freezeArmed ? 0 : 1)
-              : Number(speedConfig.dateNowValue))
+              : falseSpeedMultiplier)
           : 1;
         if (virtualPerformanceNowValue === null) {
           virtualPerformanceNowValue = realNow;
